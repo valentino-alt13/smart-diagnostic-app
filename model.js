@@ -1,12 +1,79 @@
-// À compléter avec une IA générative, selon les étapes du sujet.
-// v = [niveau normalisé, fréquence dominante normalisée, 8 fractions d'énergie].
-function distance(a,b){
-  // TODO 1 : distance euclidienne entre deux vecteurs de 10 nombres.
-  throw new Error('TODO 1 : implémenter distance(a,b).');
+
+function distance(a, b) {
+  if (
+    !Array.isArray(a) ||
+    !Array.isArray(b) ||
+    a.length !== 10 ||
+    b.length !== 10
+  ) {
+    throw new Error("Les vecteurs doivent contenir exactement 10 nombres.");
+  }
+
+  let sum = 0;
+
+  for (let i = 0; i < 10; i++) {
+    sum += (a[i] - b[i]) ** 2;
+  }
+
+  return Math.sqrt(sum);
 }
-function classify(samples,v,k,maxDistance){
-  // TODO 2 : calculer les distances, trier, prendre k voisins, compter les votes.
-  // Retour attendu : {label, votes:[n0,n1,n2], d: distance du plus proche}.
-  // label = -1 si d > maxDistance OU absence de majorité stricte.
-  throw new Error('TODO 2 : implémenter classify.');
+
+function classify(samples, v, k, maxDistance) {
+  if (!Array.isArray(samples)) {
+    throw new Error("samples doit être un tableau.");
+  }
+
+  if (!Number.isInteger(k) || k <= 0) {
+    throw new Error("k doit être un entier strictement positif.");
+  }
+
+  if (samples.length < k) {
+    throw new Error("Nombre d'exemples insuffisant pour k voisins.");
+  }
+
+  if (!Array.isArray(v) || v.length !== 10) {
+    throw new Error("v doit contenir exactement 10 nombres.");
+  }
+
+  const neighbors = samples.map(sample => ({
+    label: sample.label,
+    d: distance(sample.v, v)
+  }));
+
+  neighbors.sort((a, b) => a.d - b.d);
+
+  const nearest = neighbors.slice(0, k);
+  const votes = [0, 0, 0];
+
+  for (const neighbor of nearest) {
+    if (
+      !Number.isInteger(neighbor.label) ||
+      neighbor.label < 0 ||
+      neighbor.label > 2
+    ) {
+      throw new Error("Chaque label doit valoir 0, 1 ou 2.");
+    }
+
+    votes[neighbor.label]++;
+  }
+
+  const d = nearest[0].d;
+  let label = -1;
+
+  for (let i = 0; i < 3; i++) {
+    if (votes[i] > k / 2) {
+      label = i;
+      break;
+    }
+  }
+
+  if (d > maxDistance) {
+    label = -1;
+  }
+
+  return {
+    label,
+    votes,
+    d
+  };
 }
